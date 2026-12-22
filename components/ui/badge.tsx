@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 const tones = {
   watch: "bg-warn-bg text-warn-fg",
-  optimal: "bg-accent text-accent-ink",
+  optimal: "bg-[var(--lime)] text-[#121310]",
   low: "bg-bad-bg text-bad-fg",
   neutral: "bg-muted text-fg-muted",
   dark: "bg-ink text-ink-fg",

@@ -159,7 +159,7 @@ function TimeGrid({ days, occ, conflicts }: { days: string[]; occ: OccurrenceDto
           {days.map((k) => (
             <div key={k} className="flex flex-col items-center gap-1 border-b border-line py-3">
               <span className="t-caption">{formatLocal(`${k}T06:00:00Z`, "EEE")}{isDayOff(k) ? " · off" : ""}</span>
-              <span className={cn("grid size-8 place-items-center rounded-full text-[15px] font-medium tnum", k === today && "bg-ink text-ink-fg")}>{Number(k.slice(8))}</span>
+              <span className={cn("grid size-8 place-items-center rounded-full text-[15px] font-medium tnum", k === today && "bg-accent text-accent-ink")}>{Number(k.slice(8))}</span>
             </div>
           ))}
         </div>
@@ -202,7 +202,7 @@ function TimeGrid({ days, occ, conflicts }: { days: string[]; occ: OccurrenceDto
                     onPointerDown={(e) => onDown(e, o, "move", dayIdx, startMin, endMin)}
                     onPointerMove={onMove}
                     onPointerUp={onUp}
-                    className={cn("absolute cursor-grab touch-none select-none overflow-hidden rounded-[10px] px-2 py-1 text-left active:cursor-grabbing", back ? "z-0" : "z-10", ov && "z-30 shadow-[var(--shadow-float)]")}
+                    className={cn("absolute cursor-grab touch-none select-none overflow-hidden rounded-field px-2 py-1 text-left active:cursor-grabbing", back ? "z-0" : "z-10", ov && "z-30 shadow-[var(--shadow-float)]")}
                     style={{
                       top: ((s - START_H * 60) / 60) * HOUR_PX,
                       height: Math.max(20, ((en - s) / 60) * HOUR_PX - 2),
@@ -280,7 +280,7 @@ function MonthGrid({ cursor, days, occ, onPickDay }: { cursor: string; days: str
               onDrop={(e) => void drop(e, key)}
               className={cn("min-h-[104px] cursor-cell border-b border-r border-line p-1.5", key.slice(0, 7) !== month && "opacity-45", isDayOff(key) && "bg-muted/40")}
             >
-              <button onClick={() => onPickDay(key)} className={cn("mb-1 grid size-6 place-items-center rounded-full text-[12px] font-medium tnum", key === today ? "bg-ink text-ink-fg" : "text-fg-muted hover:bg-muted")} aria-label={`Open ${key}`}>
+              <button onClick={() => onPickDay(key)} className={cn("mb-1 grid size-6 place-items-center rounded-full text-[12px] font-medium tnum", key === today ? "bg-accent text-accent-ink" : "text-fg-muted hover:bg-muted")} aria-label={`Open ${key}`}>
                 {Number(key.slice(8))}
               </button>
               <div className="space-y-0.5">
@@ -336,7 +336,7 @@ export function CalendarView() {
         : formatLocal(`${cursor}T06:00:00Z`, "EEEE d MMMM");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="t-caption">Calendar</p>
@@ -348,8 +348,8 @@ export function CalendarView() {
           <Button variant="soft" size="icon" aria-label="Next" onClick={() => step(1)}><ChevronRight className="size-[18px]" strokeWidth={1.5} /></Button>
           <div role="tablist" aria-label="View" className="relative ml-1 flex rounded-pill bg-muted/70 p-1">
             {(["month", "week", "day"] as const).map((v) => (
-              <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("relative h-8 rounded-pill px-3.5 text-[13px] font-medium capitalize", view === v ? "text-ink-fg" : "text-fg-muted")}>
-                {view === v && <motion.span layoutId="cal-view" className="absolute inset-0 rounded-pill bg-ink" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
+              <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("relative h-8 rounded-pill px-3.5 text-[13px] font-medium capitalize", view === v ? "text-accent-ink" : "text-fg-muted")}>
+                {view === v && <motion.span layoutId="cal-view" className="absolute inset-0 rounded-pill bg-accent" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
                 <span className="relative">{v}</span>
               </button>
             ))}

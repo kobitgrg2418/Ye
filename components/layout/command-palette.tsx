@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
-import { CalendarDays, GraduationCap, LayoutGrid, ListChecks, MessageCircle, Moon, Plus, Settings, Sparkles, Briefcase, BarChart3, CalendarPlus } from "lucide-react";
+import { CalendarDays, GraduationCap, LayoutGrid, ListChecks, MessageCircle, Moon, Plus, Settings, Sparkles, Briefcase, BarChart3, CalendarPlus, Upload } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Modal } from "@/components/ui/modal";
 import { useUI } from "./ui-context";
@@ -32,6 +32,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             <Command.Item className={item} onSelect={go("/courses")}><GraduationCap className="size-[18px]" strokeWidth={1.5} />Courses</Command.Item>
             <Command.Item className={item} onSelect={go("/internship")}><Briefcase className="size-[18px]" strokeWidth={1.5} />Internship</Command.Item>
             <Command.Item className={item} onSelect={go("/review")}><BarChart3 className="size-[18px]" strokeWidth={1.5} />Weekly review</Command.Item>
+            <Command.Item className={item} onSelect={go("/import")}><Upload className="size-[18px]" strokeWidth={1.5} />Import data</Command.Item>
             <Command.Item className={item} onSelect={go("/settings")}><Settings className="size-[18px]" strokeWidth={1.5} />Settings</Command.Item>
           </Command.Group>
           <Command.Group heading="Create" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-fg-muted">

@@ -12,7 +12,8 @@ import { settingsSchema, type SettingsInput } from "@/lib/validators/settings";
 import { cn } from "@/lib/utils";
 import { useZodForm } from "@/components/form/use-zod-form";
 import { FormInput, FormTextarea, SubmitButton } from "@/components/form/fields";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { AiStatus } from "@/components/layout/ai-status";
 
@@ -65,17 +66,17 @@ export function SettingsView({ initial }: { initial: SettingsDto }) {
   const modes = ["light", "dark", "system"] as const;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div>
         <p className="t-caption">Settings</p>
         <h1 className="t-large mt-2">Make it yours.</h1>
       </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <Card className="lg:col-span-8">
           <CardHeader title="Planning" subtitle="Used by every AI plan and the workload meter." />
           <SettingsForm key={JSON.stringify(data ?? initial)} settings={data ?? initial} />
         </Card>
-        <div className="space-y-4 lg:col-span-4">
+        <div className="space-y-3 lg:col-span-4">
           <Card tone="muted">
             <CardHeader title="AI status" action={<AiStatus />} />
             <p className="t-callout mt-3">{h?.message ?? "Checking…"}</p>
@@ -86,10 +87,14 @@ export function SettingsView({ initial }: { initial: SettingsDto }) {
             <Button variant="soft" size="sm" className="mt-4" onClick={() => void health.refetch()}>Check again</Button>
           </Card>
           <Card>
+            <CardHeader title="Bulk import" subtitle="Upload tasks, events, modules, assessments or work logs from CSV or JSON." />
+            <Link href="/import" className={buttonClass("soft", "sm", "mt-4")}>Open import</Link>
+          </Card>
+          <Card>
             <CardHeader title="Appearance" />
             <div role="radiogroup" aria-label="Theme" className="mt-4 flex gap-1 rounded-pill bg-muted/70 p-1">
               {modes.map((m) => (
-                <button key={m} role="radio" aria-checked={theme === m} onClick={() => setTheme(m)} className={cn("h-8 flex-1 rounded-pill text-[13px] font-medium capitalize", theme === m ? "bg-ink text-ink-fg" : "text-fg-muted")}>{m}</button>
+                <button key={m} role="radio" aria-checked={theme === m} onClick={() => setTheme(m)} className={cn("h-8 flex-1 rounded-pill text-[13px] font-medium capitalize", theme === m ? "bg-accent text-accent-ink" : "text-fg-muted")}>{m}</button>
               ))}
             </div>
             <p className="t-callout mt-4">Shortcuts: N new task, C chat, / search, Ctrl K command palette.</p>

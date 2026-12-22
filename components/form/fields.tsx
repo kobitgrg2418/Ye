@@ -247,7 +247,7 @@ export function FormSegmented({
                     onBlur={field.onBlur}
                     className={cn(
                       "h-8 flex-1 rounded-pill px-2 text-[13px] font-medium transition-colors",
-                      active ? "bg-ink text-ink-fg" : "text-fg-muted hover:text-fg",
+                      active ? "bg-accent text-accent-ink" : "text-fg-muted hover:text-fg",
                     )}
                   >
                     {o.label}
@@ -284,7 +284,7 @@ export function FormWeekdays({ name, label, className }: Base) {
                       onClick={() => field.onChange(on ? days.filter((x) => x !== i) : [...days, i].sort())}
                       className={cn(
                         "h-9 min-w-11 rounded-pill px-3 text-[13px] font-medium transition-colors",
-                        on ? "bg-ink text-ink-fg" : "bg-muted/70 text-fg-muted hover:text-fg",
+                        on ? "bg-accent text-accent-ink" : "bg-muted/70 text-fg-muted hover:text-fg",
                       )}
                     >
                       {d}

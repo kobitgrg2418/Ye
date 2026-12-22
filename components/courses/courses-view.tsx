@@ -23,7 +23,7 @@ export function CoursesView({ initial }: { initial: CourseDto[] }) {
   const [assessment, setAssessment] = useState<{ courseId: string; assessment?: AssessmentDto } | null>(null);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="t-caption">Courses</p>
@@ -35,7 +35,7 @@ export function CoursesView({ initial }: { initial: CourseDto[] }) {
       {courses.length === 0 ? (
         <Card><EmptyState text="No modules yet. Add one with its weekly timetable." action={<Button variant="soft" size="sm" onClick={() => setCourse({})}>New module</Button>} /></Card>
       ) : (
-        <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Stagger className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {courses.map((c) => {
             const weight = c.assessments.reduce((n, a) => n + a.weight, 0);
             return (

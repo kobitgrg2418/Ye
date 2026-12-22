@@ -108,8 +108,8 @@ export function ChatPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
                     <div key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
                       <div
                         className={cn(
-                          "max-w-[88%] whitespace-pre-wrap rounded-[20px] px-4 py-2.5 text-[14px] leading-[20px]",
-                          m.role === "user" ? "bg-ink text-ink-fg" : m.error ? "bg-bad-bg text-bad-fg" : "bg-surface",
+                          "max-w-[88%] whitespace-pre-wrap rounded-card px-4 py-2.5 text-[14px] leading-[20px]",
+                          m.role === "user" ? "bg-accent text-accent-ink" : m.error ? "bg-bad-bg text-bad-fg" : "bg-surface",
                         )}
                       >
                         {m.content || <span className="text-fg-faint">Thinking…</span>}

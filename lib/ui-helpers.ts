@@ -7,7 +7,7 @@ export const LEVEL_COLOR: Record<Level, string> = {
   overdue: "#d0614c",
   today: "#e9922f",
   soon: "#d6b43a",
-  later: "#9aa58a",
+  later: "#a89c90",
 };
 
 export const LEVEL_LABEL: Record<Level, string> = {

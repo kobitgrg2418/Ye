@@ -1,0 +1,19 @@
+# Local PostgreSQL for ye:  docker compose up -d
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ye
+      POSTGRES_USER: ye
+      POSTGRES_PASSWORD: ye_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ye_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ye -d ye"]
+      interval: 5s
+      retries: 10
+volumes:
+  ye_pgdata:

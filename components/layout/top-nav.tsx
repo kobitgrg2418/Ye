@@ -1,13 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
 import { useTheme } from "next-themes";
-import { Command, MessageCircle, Moon, Plus, Sun } from "lucide-react";
-import { BRAND, cn } from "@/lib/utils";
+import { MessageCircle, Moon, Plus, Search, Sun } from "lucide-react";
+import { BRAND } from "@/lib/utils";
 import { useSettings } from "@/lib/hooks";
-import { spring } from "@/lib/motion";
+import { FluidNav } from "./fluid-nav";
+import { LogoMark } from "./logo";
+import { useNavMotion } from "@/components/motion/kinetic";
 import { AiStatus } from "./ai-status";
 import { useUI } from "./ui-context";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -25,10 +27,10 @@ export const NAV = [
 ] as const;
 
 export function Logo() {
+  const [replay, setReplay] = useState(0);
   return (
-    <Link href="/today" className="flex items-center gap-2.5" aria-label={`${BRAND} home`}>
-      <span className="grid size-8 place-items-center rounded-[10px] bg-ink text-[18px] font-semibold leading-none text-accent">y</span>
-      <span className="text-[17px] font-semibold tracking-[-0.02em]">{BRAND}</span>
+    <Link href="/today" className="flex items-center" aria-label={`${BRAND} home`} onPointerEnter={() => setReplay((n) => n + 1)}>
+      <LogoMark key={replay} className="h-8 w-10" />
     </Link>
   );
 }
@@ -38,38 +40,25 @@ export function TopNav() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const { data: settings } = useSettings();
   const ui = useUI();
+  const navRef = useNavMotion();
   const name = settings?.userName ?? "";
   const initials = name.slice(0, 2).toUpperCase();
   const hydrated = useHydrated();
   const dark = hydrated && (theme === "system" ? resolvedTheme : theme) === "dark";
 
   return (
-    <header className="sticky top-3 z-40 mb-8 md:top-4">
-      <div className="glass flex items-center justify-between gap-3 rounded-[32px] p-2 pl-4">
+    <header ref={navRef} className="sticky top-3 z-40 mb-4">
+      <div className="glass flex items-center justify-between gap-3 rounded-pill p-2 pl-5">
         <div className="shrink-0"><Logo /></div>
 
-        <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 rounded-pill bg-muted/60 p-1 lg:flex xl:gap-1">
-          {NAV.map((n) => {
-            const active = pathname === n.href || pathname.startsWith(`${n.href}/`);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={active ? "page" : undefined}
-                className={cn("relative whitespace-nowrap rounded-pill px-3 py-2 text-[14px] font-medium transition-colors xl:px-3.5", active ? "text-ink-fg" : "text-fg-muted hover:text-fg")}
-              >
-                {active && <motion.span layoutId="nav-active" transition={spring} className="absolute inset-0 rounded-pill bg-ink" />}
-                <span className="relative">{n.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        <FluidNav label="Main" items={NAV} pathname={pathname} className="hidden min-w-0 rounded-pill bg-muted/60 p-1 lg:block" />
 
         <div className="flex shrink-0 items-center gap-1.5">
           <AiStatus className="hidden 2xl:inline-flex" />
           <Tip label="Command palette (Ctrl K)">
-            <Button variant="ghost" size="icon" aria-label="Open command palette" onClick={ui.openPalette}>
-              <Command className="size-[18px]" strokeWidth={1.5} />
+            <Button variant="soft" aria-label="Open command palette" onClick={ui.openPalette} className="px-3">
+              <Search className="size-4" strokeWidth={1.5} />
+              <kbd className="hidden font-mono text-[11px] text-fg-muted sm:inline">Ctrl K</kbd>
             </Button>
           </Tip>
           <Tip label="Ask ye (C)">
@@ -86,28 +75,15 @@ export function TopNav() {
               {name}
             </span>
           )}
-          <Button onClick={() => ui.openTask()} className="hidden sm:inline-flex">
-            <Plus className="size-4" strokeWidth={2} />
+          <Button onClick={() => ui.openTask()} className="group hidden sm:inline-flex">
+            <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2} />
             New task
           </Button>
         </div>
       </div>
 
       {/* Mobile / tablet nav */}
-      <nav aria-label="Main (compact)" className="no-scrollbar -mx-1 mt-2 flex gap-1 overflow-x-auto px-1 lg:hidden">
-        {NAV.map((n) => {
-          const active = pathname === n.href || pathname.startsWith(`${n.href}/`);
-          return (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={cn("shrink-0 rounded-pill px-4 py-2 text-[14px] font-medium", active ? "bg-ink text-ink-fg" : "glass text-fg-muted")}
-            >
-              {n.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <FluidNav label="Main (compact)" items={NAV} pathname={pathname} className="no-scrollbar glass mt-2 overflow-x-auto rounded-pill p-1 lg:hidden" />
     </header>
   );
 }

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { gsap, prefersReducedMotion, useGSAP, GSAP_EASE } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
-/** Animated ring. Black track + lime arc, like the sleep ring in the reference. */
+/** Animated ring. Black track + blue arc. */
 export function ProgressRing({
   value,
   size = 120,

@@ -174,3 +174,22 @@ export interface Health {
   message: string;
   fix?: string;
 }
+
+export type ImportKind = "tasks" | "events" | "courses" | "assessments" | "worklogs";
+
+export interface ImportResult {
+  kind: ImportKind;
+  dryRun: boolean;
+  imported: boolean;
+  blocked: boolean;
+  total: number;
+  valid: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  failed: number;
+  errorCount: number;
+  errors: { row: number; field: string; message: string }[];
+  skippedRows: { row: number; reason: string; label: string }[];
+  preview: string[];
+}

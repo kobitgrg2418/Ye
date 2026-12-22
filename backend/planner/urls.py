@@ -16,6 +16,8 @@ urlpatterns = [
     path("assessments/<str:assessment_id>", v.assessment_view),
     path("worklogs", v.worklogs_view),
     path("worklogs/<str:log_id>", v.worklog_view),
+    path("import/template/<str:kind>", v.import_template_view),
+    path("import/<str:kind>", v.import_view),
     path("ai/health", v.ai_health_view),
     path("ai/plan-day", v.plan_day_view),
     path("ai/plan-week", v.plan_week_view),

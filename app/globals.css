@@ -3,56 +3,59 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
-   ye design tokens. Calm, pale, lots of air. One lime accent, black pills,
-   one dark-green hero surface. Every colour/space/radius below is a token.
+   ye design tokens. Calm, pale, lots of air. One royal blue gradient accent, black buttons,
+   one deep-blue hero surface. Every colour/space/radius below is a token.
    ------------------------------------------------------------------ */
 :root {
   color-scheme: light;
-  --canvas: #f0f1ec;
-  --canvas-glow: #e2efb9;
+  --brand: #a3c43c;
+  --lime: #d6f23f;
+  --canvas: #eeefec;
+  --canvas-glow: #eef2cf;
   --surface: #ffffff;
-  --soft: #f6f6f3;
-  --muted: #e8e8e3;
-  --fg: #161714;
-  --fg-muted: #6f716a;
-  --fg-faint: #a9aba3;
-  --line: rgb(22 23 20 / 0.08);
-  --accent: #d6f23d;
-  --accent-soft: #edf5cc;
-  --accent-ink: #1c2200;
-  --ink: #111210;
+  --soft: #f5f5f3;
+  --muted: #e9eae6;
+  --fg: #121310;
+  --fg-muted: #6d6f68;
+  --fg-faint: #9a9c95;
+  --line: rgb(18 19 16 / 0.08);
+  --accent: #121310;
+  --accent-soft: #eff6d2;
+  --accent-ink: #ffffff;
+  --ink: #121310;
   --ink-fg: #ffffff;
-  --hero-from: #2d3420;
-  --hero-mid: #587723;
-  --hero-to: #9dc23d;
+  --hero-from: #121310;
+  --hero-mid: #56682a;
+  --hero-to: #8fb13a;
   --warn-bg: #f6e8a8;
   --warn-fg: #6a5710;
   --bad-bg: #fbd9cf;
   --bad-fg: #a3402c;
-  --good-dot: #7aa81f;
-  --shadow-float: 0 16px 48px -16px rgb(24 30 10 / 0.22);
+  --good-dot: #9ccf3f;
+  --shadow-float: 0 16px 48px -20px rgb(30 36 10 / 0.2);
+  --accent-gradient: linear-gradient(135deg, #2b2d27, #121310);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #0b0c09;
-  --canvas-glow: #212a0d;
-  --surface: #151712;
-  --soft: #1b1d17;
-  --muted: #23261e;
+  --canvas: #0b0c0a;
+  --canvas-glow: #1d2410;
+  --surface: #151713;
+  --soft: #1c1f19;
+  --muted: #262922;
   --fg: #f2f3ee;
-  --fg-muted: #9b9e94;
-  --fg-faint: #62655c;
+  --fg-muted: #a3a69c;
+  --fg-faint: #65685f;
   --line: rgb(255 255 255 / 0.08);
-  --accent: #d6f23d;
-  --accent-soft: #2a3310;
-  --accent-ink: #1c2200;
+  --accent: #d6f23f;
+  --accent-soft: #2b3314;
+  --accent-ink: #121310;
   --ink: #f2f3ee;
-  --ink-fg: #111210;
-  --hero-from: #1c2214;
-  --hero-mid: #3d5518;
-  --hero-to: #6f9428;
+  --ink-fg: #121310;
+  --hero-from: #0b0c0a;
+  --hero-mid: #3f4d1e;
+  --hero-to: #718f2c;
   --warn-bg: #3b3314;
   --warn-fg: #f1dc85;
   --bad-bg: #40211a;
@@ -85,10 +88,8 @@
   --radius-field: 14px;
   --radius-pill: 999px;
 
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", "Inter",
-    "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "Inter Variable", "Inter", sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
 
   --shadow-float: var(--shadow-float);
   --ease-ye: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -173,20 +174,23 @@ body {
 @utility card {
   background: var(--surface);
   border-radius: var(--radius-card);
-  padding: 24px;
+  padding: 20px;
 }
 @utility card-soft {
   background: var(--muted);
   border-radius: var(--radius-card);
-  padding: 24px;
+  padding: 20px;
 }
 @utility glass {
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(30px) saturate(1.25);
+  -webkit-backdrop-filter: blur(30px) saturate(1.25);
+  border: 1px solid var(--line);
 }
 @utility hero {
   color: #fff;
+  --accent: var(--lime);
+  --accent-ink: #121310;
   border-radius: var(--radius-card);
   background:
     radial-gradient(120% 90% at 78% 100%, var(--hero-to) 0%, transparent 62%),
@@ -207,6 +211,11 @@ body {
   );
   mask-image: linear-gradient(180deg, #000, #000);
   opacity: 0.35;
+}
+
+/* Every solid accent surface gets the royal blue gradient. */
+.bg-accent {
+  background-image: var(--accent-gradient);
 }
 
 ::selection {
@@ -238,4 +247,70 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ---- RGB sliders (Settings) ---- */
+
+/* ---- Button motion ---- */
+.btn-fx {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn-shine:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.7s var(--ease);
+}
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  animation: ripple 0.6s var(--ease) forwards;
+}
+@keyframes ripple {
+  from { transform: scale(0); opacity: 0.3; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* ---- Logo reveal ---- */
+.logo-draw path {
+  stroke-dasharray: 1 2;
+  animation: logo-draw 0.6s var(--ease) both;
+}
+.logo-draw path:nth-of-type(2) { animation-delay: 0.18s; }
+.logo-draw path:nth-of-type(3) { animation-delay: 0.45s; animation-duration: 0.8s; }
+@keyframes logo-draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+  pointer-events: none;
+  animation: splash-out 0.55s var(--ease) 1.5s forwards;
+}
+.splash svg { animation: splash-zoom 2s var(--ease) both; }
+@keyframes splash-zoom {
+  from { transform: scale(0.9); }
+  to { transform: scale(1); }
+}
+@keyframes splash-out {
+  to { opacity: 0; clip-path: inset(0 0 100% 0); visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash { display: none; }
 }

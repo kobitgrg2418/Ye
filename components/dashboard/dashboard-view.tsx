@@ -1,5 +1,6 @@
 "use client";
 
+import { KineticText } from "@/components/motion/kinetic";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -11,7 +12,7 @@ import { gsap, GSAP_EASE, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { useDashboard, useTasks } from "@/lib/hooks";
 import { formatLocal, localTime, relativeDue } from "@/lib/time";
 import type { DashboardDto, TaskDto } from "@/lib/types";
-import { fallbackBriefing, greeting, headlineSub, LEVEL_COLOR, levelTone } from "@/lib/ui-helpers";
+import { fallbackBriefing, greeting, headlineSub, LEVEL_COLOR } from "@/lib/ui-helpers";
 import { cn } from "@/lib/utils";
 import { AiActions } from "@/components/ai/ai-actions";
 import { Badge, Dot } from "@/components/ui/badge";
@@ -43,7 +44,7 @@ function Briefing({ data }: { data: DashboardDto }) {
   );
 
   return (
-    <div className="mt-6 flex max-w-xl items-start gap-3">
+    <div className="mt-1 flex max-w-4xl items-start gap-3">
       <p ref={ref} className="t-body text-fg-muted">
         {sentences.map((s, i) => (
           <span key={`${i}-${s.slice(0, 8)}`} className="inline">
@@ -87,9 +88,9 @@ function PriorityTile({ task, onOpen }: { task: TaskDto; onOpen: () => void }) {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-[12px] text-fg-muted">{task.courseCode || TASK_LABELS[task.type]}</span>
-        <Badge tone={due ? levelTone(due.level) : "neutral"} className="h-5 px-2 text-[11px]">
+        <span className={cn("shrink-0 text-[11px] font-medium", due?.level === "overdue" ? "text-bad-fg" : "text-fg-muted")}>
           {due ? (due.level === "overdue" ? "Overdue" : due.level === "today" ? "Today" : due.level === "soon" ? "Soon" : "Later") : "Open"}
-        </Badge>
+        </span>
       </div>
       <p className="mt-4 flex items-baseline gap-1">
         <span className="text-[40px] font-light leading-[40px] tracking-[-0.045em] tnum">{left % 1 === 0 ? left : left.toFixed(1)}</span>
@@ -106,7 +107,7 @@ function WorkloadHero({ d }: { d: DashboardDto }) {
   const w = d.workload;
   const over = w.weekPct > 100;
   return (
-    <Card tone="hero" className="relative flex min-h-[340px] flex-col justify-between p-6">
+    <Card tone="hero" className="relative flex h-full min-h-[300px] flex-col justify-between p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="t-title">Workload</h2>
@@ -162,7 +163,7 @@ function Timeline({ d }: { d: DashboardDto }) {
       {rows.length === 0 ? (
         <EmptyState text="Nothing scheduled today." action={<Button variant="soft" size="sm" onClick={() => ui.openEvent()}>Add an event</Button>} />
       ) : (
-        <ul className="mt-5 space-y-2">
+        <ul className="mt-4 flex flex-col gap-2">
           <AnimatePresence initial={false}>
             {rows.map((o, i) => {
               const past = Date.parse(o.end) <= nowMs;
@@ -294,27 +295,26 @@ export function DashboardView({ initial }: { initial: DashboardDto }) {
 
   const hour = Number(localTime(d.now).slice(0, 2));
   return (
-    <div ref={root} className="space-y-4">
-      <section className="pb-6">
-        <div className="flex flex-wrap items-start justify-between gap-6">
+    <div ref={root} className="space-y-3">
+      <section className="px-1 pb-1">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div data-intro="head">
             <Caption dot>{formatLocal(d.now, "EEEE, d MMMM")}</Caption>
-            <h1 className="t-large mt-4 sm:text-[56px] sm:leading-[56px]">
-              {greeting(hour)}, {d.userName}.
-              <br />
-              <span className="text-fg-faint">{headlineSub(d)}</span>
+            <h1 className="t-large mt-2 font-normal">
+              <KineticText text={`${greeting(hour)}, ${d.userName}.`} />
+              <KineticText text={headlineSub(d)} className="text-fg-faint" />
             </h1>
             <Briefing data={d} />
           </div>
-          <div className="flex gap-8 pr-1 pt-2">
+          <div className="flex gap-7 pr-1">
             <StatNumber value={d.stats.tasksDoneThisWeek} label="Done this week" dot="var(--ink)" />
             <StatNumber value={d.stats.streak} label="Day streak" dot="var(--fg-faint)" />
-            <StatNumber value={d.stats.hoursFocused} label="Hours focused" dot="#f2a65a" decimals={1} />
+            <StatNumber value={d.stats.hoursFocused} label="Hours focused" dot="var(--good-dot)" decimals={1} />
           </div>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <div data-intro="card" className="lg:col-span-7">
           <Card className="h-full">
             <CardHeader
@@ -329,7 +329,7 @@ export function DashboardView({ initial }: { initial: DashboardDto }) {
             {d.priorities.length === 0 ? (
               <EmptyState text="No open tasks. Enjoy the quiet." action={<Button variant="soft" size="sm" onClick={() => ui.openTask()}>Add a task</Button>} />
             ) : (
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 {d.priorities.map((t) => (
                   <PriorityTile key={t.id} task={t} onOpen={() => ui.openTask({ task: t })} />
                 ))}
@@ -340,13 +340,13 @@ export function DashboardView({ initial }: { initial: DashboardDto }) {
         <div data-intro="card" className="lg:col-span-5">
           <WorkloadHero d={d} />
         </div>
-        <div data-intro="card" className="lg:col-span-5">
+        <div data-intro="card" className="lg:col-span-4">
           <Timeline d={d} />
         </div>
         <div data-intro="card" className="lg:col-span-4">
           <Radar d={d} />
         </div>
-        <div data-intro="card" className="lg:col-span-3">
+        <div data-intro="card" className="lg:col-span-4">
           <AskCard />
         </div>
       </div>

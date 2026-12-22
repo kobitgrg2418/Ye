@@ -16,8 +16,8 @@ import { CountUp } from "@/components/motion/count-up";
 import { useUI } from "@/components/layout/ui-context";
 
 const BARS: { key: keyof ReviewFacts["hours"]; label: string; color: string }[] = [
-  { key: "university", label: "University", color: "#6f8fd0" },
-  { key: "internship", label: "Internship", color: "#4aa38a" },
+  { key: "university", label: "University", color: "#12a3c4" },
+  { key: "internship", label: "Internship", color: "#4169e1" },
   { key: "personal", label: "Personal", color: "#c77fa6" },
 ];
 
@@ -34,7 +34,7 @@ function HoursBars({ hours }: { hours: ReviewFacts["hours"] }) {
     { dependencies: [hours.university, hours.internship, hours.personal], scope: root, revertOnUpdate: true },
   );
   return (
-    <div ref={root} className="mt-6 space-y-5">
+    <div ref={root} className="space-y-3">
       {BARS.map((b) => (
         <div key={b.key}>
           <div className="mb-2 flex items-baseline justify-between">
@@ -68,7 +68,7 @@ export function ReviewView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="t-caption">Weekly review</p>
@@ -107,7 +107,7 @@ export function ReviewView() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <CardHeader title="Hours by area" subtitle="Calendar time that has already happened." />
           {f ? <HoursBars hours={f.hours} /> : <p className="t-callout mt-6">Loading…</p>}

@@ -6,7 +6,7 @@ import functools
 import json
 import logging
 
-from django.http import JsonResponse, StreamingHttpResponse
+from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from . import data, prompts, schemas
@@ -17,6 +17,7 @@ from .dashboard import get_dashboard
 from .days import plan_week_days, remaining_work_days
 from .errors import NotFoundError, RuleError
 from .ollama import OllamaError, chat_stream, chat_structured, check_health
+from . import importer
 from .parse import prefill_from_parsed
 from .plan import accept_plan, proposal_from_ai
 from .scheduler import find_conflicts
@@ -324,3 +325,29 @@ def accept_plan_view(request):
     inp = schemas.parse_accept_plan(body(request))
     types = {t["id"]: t["type"] for t in data.list_tasks()}
     return ok(accept_plan(inp, types), 201)
+
+
+# ---------------------------------------------------------------- bulk import
+
+
+@api("POST")
+def import_view(request, kind: str):
+    if kind not in importer.KINDS:
+        raise NotFoundError("Unknown import type")
+    b = body(request)
+    if not isinstance(b, dict):
+        raise RuleError("Expected an object.", "content")
+    fmt = "json" if b.get("format") == "json" else "csv"
+    content = b.get("content")
+    if not isinstance(content, str):
+        raise RuleError("Choose a file or paste some data.", "content")
+    return ok(importer.run_import(kind, fmt, content, dry_run=bool(b.get("dryRun")), only_if_all_valid=bool(b.get("onlyIfAllValid"))))
+
+
+@api("GET")
+def import_template_view(request, kind: str):
+    if kind not in importer.KINDS:
+        raise NotFoundError("Unknown import type")
+    res = HttpResponse(importer.template_csv(kind), content_type="text/csv; charset=utf-8")
+    res["Content-Disposition"] = f'attachment; filename="ye-{kind}-template.csv"'
+    return res

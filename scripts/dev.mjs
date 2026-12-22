@@ -1,6 +1,6 @@
 // Starts the Django API (migrate + seed first) and Next.js together. `--prod` runs `next start` instead of `next dev`.
+import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { backendDir, python, root } from "./py.mjs";
 
 const prod = process.argv.includes("--prod");
@@ -15,8 +15,7 @@ if (boot.status !== 0) {
 
 const env = { ...process.env, DJANGO_URL: process.env.DJANGO_URL ?? `http://127.0.0.1:${apiPort}` };
 const api = spawn(py, ["manage.py", "runserver", `127.0.0.1:${apiPort}`, ...(prod ? ["--noreload"] : [])], { cwd: backendDir, stdio: "inherit", env });
-const nextBin = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-const web = spawn(process.execPath, [nextBin, prod ? "start" : "dev"], { cwd: root, stdio: "inherit", env });
+const web = spawn(process.execPath, [path.join(root, "node_modules", "next", "dist", "bin", "next"), prod ? "start" : "dev"], { cwd: root, stdio: "inherit", env });
 
 const stop = () => {
   api.kill();

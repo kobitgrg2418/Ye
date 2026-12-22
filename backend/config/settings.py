@@ -92,13 +92,38 @@ JAZZMIN_UI_TWEAKS = {"theme": "flatly", "dark_mode_theme": "darkly", "navbar": "
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {
-    "default": {
+def _database() -> dict:
+    """PostgreSQL when DATABASE_URL is set (postgres://user:password@host:5432/dbname), otherwise a local SQLite file."""
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    url = os.environ.get("DATABASE_URL", "").strip()
+    if url.startswith(("postgres://", "postgresql://")):
+        u = urlparse(url)
+        cfg = {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(u.path.lstrip("/")),
+            "USER": unquote(u.username or ""),
+            "PASSWORD": unquote(u.password or ""),
+            "HOST": u.hostname or "localhost",
+            "PORT": str(u.port or 5432),
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
+        }
+        sslmode = parse_qs(u.query).get("sslmode", [None])[0]
+        if sslmode:
+            cfg["OPTIONS"] = {"sslmode": sslmode}
+        return cfg
+    return {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": os.environ.get("DJANGO_DB_PATH", str(REPO_DIR / "data" / "routine.sqlite3")),
     }
-}
+
+
+DATABASES = {"default": _database()}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Bulk imports send whole files as JSON.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+IMPORT_MAX_ROWS = int(os.environ.get("IMPORT_MAX_ROWS", "20000"))
 
 APP_TIMEZONE = os.environ.get("APP_TIMEZONE", "Asia/Kathmandu")
 TIME_ZONE = APP_TIMEZONE

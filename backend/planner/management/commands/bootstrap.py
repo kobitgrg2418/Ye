@@ -11,7 +11,9 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         from pathlib import Path
 
-        Path(settings.DATABASES["default"]["NAME"]).parent.mkdir(parents=True, exist_ok=True)
+        db = settings.DATABASES["default"]
+        if db["ENGINE"].endswith("sqlite3"):
+            Path(db["NAME"]).parent.mkdir(parents=True, exist_ok=True)
         call_command("migrate", interactive=False, verbosity=0)
         if settings.AUTO_SEED:
             seed_database()

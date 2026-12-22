@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { KanbanSquare, List, Search } from "lucide-react";
+import Link from "next/link";
+import { KanbanSquare, List, Search, Upload } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { PRIORITY_LABELS, STATUS_LABELS, TASK_LABELS, TASK_STATUSES, TASK_TYPES, type TaskStatus } from "@/lib/constants";
 import { useApiMutation, useCourses, useTasks } from "@/lib/hooks";
@@ -13,7 +14,7 @@ import type { CourseDto, TaskDto } from "@/lib/types";
 import { LEVEL_COLOR } from "@/lib/ui-helpers";
 import { cn } from "@/lib/utils";
 import { Badge, Dot } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Card, EmptyState } from "@/components/ui/card";
 import { CheckCircle } from "@/components/ui/check-circle";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -118,7 +119,7 @@ function Board({ tasks }: { tasks: TaskDto[] }) {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-3 md:grid-cols-3">
       {cols.map((c) => {
         const list = tasks.filter((t) => colOf(t) === c.key);
         return (
@@ -165,16 +166,17 @@ export function TasksView({ initialTasks, initialCourses }: { initialTasks: Task
   const done = tasks.filter((t) => t.status === "done");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="t-caption">Tasks</p>
           <h1 className="t-large mt-2">What needs doing.</h1>
         </div>
         <div className="flex items-center gap-2">
+          <Link href="/import" className={buttonClass("soft", "sm")}><Upload className="size-3.5" strokeWidth={1.75} />Import</Link>
           <div role="tablist" className="flex rounded-pill bg-muted/70 p-1">
             {([["list", List, "List"], ["board", KanbanSquare, "Board"]] as const).map(([v, Icon, label]) => (
-              <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("flex h-8 items-center gap-1.5 rounded-pill px-3.5 text-[13px] font-medium", view === v ? "bg-ink text-ink-fg" : "text-fg-muted")}>
+              <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cn("flex h-8 items-center gap-1.5 rounded-pill px-3.5 text-[13px] font-medium", view === v ? "bg-accent text-accent-ink" : "text-fg-muted")}>
                 <Icon className="size-3.5" strokeWidth={1.75} />{label}
               </button>
             ))}

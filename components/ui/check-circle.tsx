@@ -17,7 +17,7 @@ export function CheckCircle({ checked, onChange, label }: { checked: boolean; on
       }}
       className={cn("grid size-6 shrink-0 place-items-center rounded-full border transition-colors", checked ? "border-ink bg-ink" : "border-fg/30 hover:border-fg/60")}
     >
-      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="var(--accent)" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="var(--lime)" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
         <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={false} animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }} transition={{ duration: 0.2 }} />
       </svg>
     </button>

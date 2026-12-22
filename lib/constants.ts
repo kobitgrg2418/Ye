@@ -42,15 +42,15 @@ export const EVENT_LABELS: Record<EventType, string> = {
 
 /** Muted palette: a small dot or left bar on a soft tint, never a saturated block. */
 export const EVENT_COLORS: Record<EventType, string> = {
-  class: "#6f8fd0",
+  class: "#12a3c4",
   lab: "#8f7bc9",
-  assignment_work: "#c9a23c",
+  assignment_work: "#b5891f",
   exam: "#d0614c",
-  internship_shift: "#4aa38a",
-  internship_task: "#58b0a6",
+  internship_shift: "#2f55d4",
+  internship_task: "#6f8dfa",
   meeting: "#7b8794",
   personal: "#c77fa6",
-  break: "#9aa58a",
+  break: "#a89c90",
 };
 
 /** Events that cannot move. Flexible blocks (assignment_work, internship_task, break) are plannable. */

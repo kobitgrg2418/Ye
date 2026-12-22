@@ -2,7 +2,7 @@
 
 A personal routine dashboard for a student who is also an IT intern. It plans your day around classes, the internship shift, assignments and deadlines. The AI is a **local Ollama model**, so nothing leaves your machine.
 
-Timezone defaults to Asia/Kathmandu. The week runs Sunday to Friday and Saturday is the day off. The look follows the Mira dashboard reference: lime accent, dark-green workload hero, big rounded white cards.
+Timezone defaults to Asia/Kathmandu. The week runs Sunday to Friday and Saturday is the day off. The look follows the Mira dashboard reference: royal blue gradient accent, deep-blue workload hero, Windows 11 style type and corners.
 
 ## Architecture
 
@@ -56,6 +56,44 @@ Open http://localhost:3000. The SQLite database lives at `data/routine.sqlite3` 
 | `npm run db:migrate` / `seed` / `reset` | Apply migrations, seed demo data, wipe and reseed |
 | `npm test` / `npm run test:api` / `npm run test:all` | Vitest (UI), pytest (backend), both |
 | `npm run lint` / `npm run typecheck` | ESLint and TypeScript |
+
+## PostgreSQL and bulk import
+
+SQLite is the default so `npm run dev` works with zero setup. To use PostgreSQL instead:
+
+1. **Start a database.** With Docker: `docker compose up -d` (creates database `ye`, user `ye`, password `ye_password` on port 5432). Without Docker, create it yourself:
+   ```sql
+   CREATE USER ye WITH PASSWORD 'ye_password';
+   CREATE DATABASE ye OWNER ye;
+   ```
+2. **Install the driver.** `npm run setup:backend` (installs `psycopg[binary]` from `backend/requirements.txt`).
+3. **Point ye at it.** In `.env.local`:
+   ```
+   DATABASE_URL=postgres://ye:ye_password@127.0.0.1:5432/ye
+   ```
+   (add `?sslmode=require` for a hosted database).
+4. **Create the tables.** `npm run db:migrate`, then `npm run dev`. The first start seeds demo data (`AUTO_SEED=0` to skip it).
+5. **Move existing SQLite data (optional).** Before step 3: `npm run manage -- dumpdata planner --indent 1 -o data.json`. After steps 3 and 4 (use `AUTO_SEED=0`): `npm run manage -- loaddata data.json`.
+6. **Verify.** `npm run manage -- dbshell` then `select count(*) from tasks;`. Run the suite against it with `DATABASE_URL=... npm run test:api`.
+
+### Uploading data from the UI
+
+Open **Import** (command palette `Ctrl K` > Import data, or the Import button on Tasks, or Settings). Pick what you are importing, download the CSV template, fill it in (Excel or Sheets are fine), then drop the file or paste rows.
+
+1. **Preview** validates every row with the same rules as the forms and shows what will be added, duplicates and per-row problems. Nothing is saved yet.
+2. **Import** writes everything in one database transaction using `bulk_create` (500 rows per INSERT batch). About 5,000 tasks with subtasks take around a second on PostgreSQL.
+
+| Kind | Required columns | Duplicate rule |
+|---|---|---|
+| Tasks | title | same title + due date is skipped |
+| Events | title, start | same title + start is skipped |
+| Courses | name | same code (or name) is skipped; `slots` create the weekly class events |
+| Assessments | course, title, due | same course + title is skipped; weights per module cannot exceed 100% |
+| Work logs | date, summary | one per day, an existing date is updated |
+
+Dates are `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` in your timezone (a date alone means 23:59 for deadlines, 09:00 for starts). Lists use `;`. JSON is a list of objects with the same column names. Tick **Only import if every row is valid** for all-or-nothing. The limit is 20,000 rows per upload (`IMPORT_MAX_ROWS`).
+
+API: `POST /api/import/<kind>` with `{format: "csv"|"json", content, dryRun, onlyIfAllValid}`, and `GET /api/import/template/<kind>`. Loading a bigger file straight from the shell: `curl -X POST localhost:3000/api/import/tasks -H 'Content-Type: application/json' -d @body.json`.
 
 ## Backend layout (`backend/`)
 

@@ -89,14 +89,14 @@ export function InternshipView() {
   const done = (tickets.data ?? []).filter((t) => t.status === "done");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div>
         <p className="t-caption">Internship</p>
         <h1 className="t-large mt-2">{(settings?.company ?? "").replace(/[.\s]+$/, "") || "Your internship"}.</h1>
         <p className="t-callout mt-2">Shift: {pattern}</p>
       </div>
 
-      <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <Stagger className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         <StaggerItem className="lg:col-span-5">
           <Card className="h-full">
             <CardHeader title="Upcoming shifts" subtitle="Fixed. Tickets can be planned inside them." />
