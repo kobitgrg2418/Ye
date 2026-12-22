@@ -40,7 +40,10 @@ const GUTTER = 56;
 const SNAP = 15;
 const TOTAL_H = (END_H - START_H) * HOUR_PX;
 
-const tint = (type: OccurrenceDto["type"]) => `color-mix(in srgb, ${EVENT_COLORS[type]} 16%, var(--surface))`;
+const eventTint =
+  "linear-gradient(135deg, color-mix(in srgb, var(--brand) 22%, var(--surface)), color-mix(in srgb, var(--lime) 12%, var(--surface)))";
+const backgroundTint =
+  "linear-gradient(135deg, color-mix(in srgb, var(--brand) 12%, var(--surface)), color-mix(in srgb, var(--lime) 6%, var(--surface)))";
 
 function minToUtc(key: string, min: number): Date {
   return min >= 1440 ? zonedToUtc(addDaysKey(key, 1), minutesToHhmm(min - 1440)) : zonedToUtc(key, minutesToHhmm(min));
@@ -208,8 +211,8 @@ function TimeGrid({ days, occ, conflicts }: { days: string[]; occ: OccurrenceDto
                       height: Math.max(20, ((en - s) / 60) * HOUR_PX - 2),
                       left: `calc(${(lane / lanes) * 100}% + 2px)`,
                       width: `calc(${100 / lanes}% - 4px)`,
-                      background: back ? `color-mix(in srgb, ${EVENT_COLORS[o.type]} 10%, var(--surface))` : tint(o.type),
-                      borderLeft: `3px solid ${EVENT_COLORS[o.type]}`,
+                      background: back ? backgroundTint : eventTint,
+                      borderLeft: "3px solid var(--brand)",
                     }}
                   >
                     <p className={cn("truncate text-[12px] font-medium leading-[15px]", back && "absolute inset-x-2 bottom-1.5 text-fg-muted")}>{o.title}</p>
@@ -291,7 +294,7 @@ function MonthGrid({ cursor, days, occ, onPickDay }: { cursor: string; days: str
                     onDragStart={(e) => e.dataTransfer.setData("text/occurrence", o.occurrenceId)}
                     onClick={() => ui.openEvent({ event: o })}
                     className="flex w-full items-center gap-1.5 truncate rounded-md px-1.5 py-0.5 text-left text-[11px] leading-[16px]"
-                    style={{ background: tint(o.type) }}
+                    style={{ background: eventTint }}
                   >
                     <Dot color={EVENT_COLORS[o.type]} className="size-1.5" />
                     <span className="truncate">{o.title}</span>
