@@ -19,6 +19,11 @@ export function CountUp({ value, decimals = 0, suffix = "", className, duration 
         return;
       }
       const state = { n: last.current };
+      gsap.fromTo(
+        el,
+        { y: 8, scale: 0.94 },
+        { y: 0, scale: 1, duration: 0.7, ease: "back.out(1.5)", transformOrigin: "left bottom" },
+      );
       gsap.to(state, {
         n: value,
         duration,

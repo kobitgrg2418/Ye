@@ -177,7 +177,7 @@ function Timeline({ d }: { d: DashboardDto }) {
                       onClick={() => ui.openEvent({ event: o })}
                       className={cn("flex w-full items-center gap-3 rounded-field px-3.5 py-3 text-left transition-colors", past ? "bg-accent-soft" : active ? "bg-accent" : "bg-soft hover:bg-muted/70")}
                     >
-                      <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", past ? "bg-ink text-accent" : "border border-fg/25")}>{past && <Check className="size-3" strokeWidth={3} />}</span>
+                      <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", past ? "bg-ink text-ink-fg" : "border border-fg/25")}>{past && <Check className="size-3" strokeWidth={3} />}</span>
                       <Dot color={EVENT_COLORS[o.type]} className="size-1.5" />
                       <span className={cn("min-w-0 flex-1 truncate text-[14px] font-medium", past && "text-fg-muted")}>{o.title}</span>
                       {o.source === "ai" && <Badge className="h-5 px-2 text-[10px]">AI</Badge>}

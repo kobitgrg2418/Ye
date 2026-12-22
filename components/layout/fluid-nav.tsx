@@ -31,7 +31,7 @@ export function FluidNav({ items, pathname, label, className }: { items: readonl
   const left = useSpring(leftTo, edges.left);
   const right = useSpring(rightTo, edges.right);
   const opacity = useSpring(0, FAST);
-  const clipPath = useMotionTemplate`inset(0px calc(100% - ${right}px) 0px ${left}px round 8px)`;
+  const clipPath = useMotionTemplate`inset(0px calc(100% - ${right}px) 0px ${left}px round 999px)`;
 
   const move = useCallback(() => {
     const el = links.current[target];
