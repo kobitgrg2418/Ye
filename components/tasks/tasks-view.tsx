@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { KanbanSquare, List, Search, Upload } from "lucide-react";
+import { ChevronDown, KanbanSquare, List, Search, Upload } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { PRIORITY_LABELS, STATUS_LABELS, TASK_LABELS, TASK_STATUSES, TASK_TYPES, type TaskStatus } from "@/lib/constants";
 import { useApiMutation, useCourses, useTasks } from "@/lib/hooks";
@@ -22,6 +22,36 @@ import { fieldClass } from "@/components/form/fields";
 import { useUI } from "@/components/layout/ui-context";
 
 type DueWindow = "all" | "overdue" | "today" | "week" | "month";
+
+function FilterSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="relative">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(fieldClass, "cursor-pointer appearance-none pr-10")}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value} className="bg-surface text-fg">
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-fg-muted" strokeWidth={1.5} />
+    </div>
+  );
+}
 
 function inWindow(t: TaskDto, w: DueWindow): boolean {
   if (w === "all") return true;
@@ -191,25 +221,39 @@ export function TasksView({ initialTasks, initialCourses }: { initialTasks: Task
             <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-muted" strokeWidth={1.5} />
             <input id="global-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search  ( / )" className={cn(fieldClass, "pl-10")} />
           </label>
-          <select aria-label="Module" value={courseId} onChange={(e) => setCourseId(e.target.value)} className={fieldClass}>
-            <option value="">All modules</option>
-            {(courses.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.code || c.name}</option>)}
-          </select>
-          <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} className={fieldClass}>
-            <option value="">All types</option>
-            {TASK_TYPES.map((t) => <option key={t} value={t}>{TASK_LABELS[t]}</option>)}
-          </select>
-          <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={fieldClass}>
-            <option value="">Any status</option>
-            {TASK_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-          </select>
-          <select aria-label="Due window" value={window_} onChange={(e) => setWindow(e.target.value as DueWindow)} className={fieldClass}>
-            <option value="all">Any due date</option>
-            <option value="overdue">Overdue</option>
-            <option value="today">Due today</option>
-            <option value="week">Next 7 days</option>
-            <option value="month">Next 30 days</option>
-          </select>
+          <FilterSelect
+            label="Module"
+            value={courseId}
+            onChange={setCourseId}
+            options={[
+              { value: "", label: "All modules" },
+              ...(courses.data ?? []).map((c) => ({ value: c.id, label: c.code || c.name })),
+            ]}
+          />
+          <FilterSelect
+            label="Type"
+            value={type}
+            onChange={setType}
+            options={[{ value: "", label: "All types" }, ...TASK_TYPES.map((t) => ({ value: t, label: TASK_LABELS[t] }))]}
+          />
+          <FilterSelect
+            label="Status"
+            value={status}
+            onChange={setStatus}
+            options={[{ value: "", label: "Any status" }, ...TASK_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] }))]}
+          />
+          <FilterSelect
+            label="Due window"
+            value={window_}
+            onChange={(value) => setWindow(value as DueWindow)}
+            options={[
+              { value: "all", label: "Any due date" },
+              { value: "overdue", label: "Overdue" },
+              { value: "today", label: "Due today" },
+              { value: "week", label: "Next 7 days" },
+              { value: "month", label: "Next 30 days" },
+            ]}
+          />
         </div>
 
         <div className="mt-5">
